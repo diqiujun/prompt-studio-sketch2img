@@ -44,26 +44,6 @@
 5. 点「生成」，进度条走完后结果出现在画布下方，可 `存为参考图`（进 PromptStudio 参考图区）/
    `作底图`（继续精修）/ `下载` / 点开大图。
 
-## 内置工作流 `data/workflow.json`
-
-由 `image_qwen_image_2_1_image_edit` 那份 API 工作流改出来的（删掉了 ImageCompare、
-PreviewAny 两个纯查看节点，提示词直连编码节点，示例正文清空）：
-
-| 节点 | 作用 | 插件怎么改它 |
-| --- | --- | --- |
-| `470` LoadImage | 草图 / 底图（image_1） | 画布合成的 PNG 上传后写进 `image` |
-| `475` `502` LoadImage | 参考图 2/3（image_2/image_3） | 有图才留，没图连节点一起删 |
-| `459:456` EmptyLatentImage | 输出尺寸 | 按面板选的预设写 `width/height`（16 的倍数） |
-| `459:458` KSampler | 采样 | `steps`（1–80，默认 25）、`seed` |
-| `459:468` ComfySwitchNode | 起始 latent | `switch=true` 空 latent（自由重绘）/ `false` 草图 latent（贴合草图） |
-| `459:474` TextEncodeQwenImage21 | 正/负向 + 参考图 | 负向非空时写 `negative_prompt`；`images.image_N` 指向上面的 LoadImage |
-| `459:484` ComfySwitchNode | 提示词选路 | `switch=true` 用 `459:500` 润色结果，`false` 用 `on_false` 的原文 |
-| `459:500` TextGenerate | 提示词润色 | `prompt` 放你的原句，`sampling_mode.seed` 与 KSampler 同步 |
-| `461` SaveImageAdvanced | 出图 | `filename_prefix` 固定 `sketch2img` |
-
-换工作流时，改 `plugin.py` 顶部的节点常量（`N_SKETCH / N_REF2 / N_REF3 / N_SIZE /
-N_SAMPLER / N_SWITCH / N_LAT / N_GEN / N_ENC / N_BATCH / N_SAVE`）即可，其余逻辑不用动。
-
 ## 文件
 
 | 文件 | 说明 |
